@@ -31,7 +31,7 @@ use std::{fmt, io, path::Path, str::FromStr};
 /// ```
 ///
 /// The shipped themes are also files in the crate's `themes/` directory.
-/// They start with `#![schema("crate:eventful-ratatui@0.1")]`, which lets
+/// They start with `#![schema("crate:eventful-ratatui@0.2")]`, which lets
 /// `crol check` and the CROL language server check them; copy one to start a
 /// theme.
 #[derive(Clone, Debug)]

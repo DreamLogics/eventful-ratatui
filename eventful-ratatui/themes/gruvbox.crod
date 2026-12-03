@@ -1,4 +1,4 @@
-#![schema("crate:eventful-ratatui@0.1")]
+#![schema("crate:eventful-ratatui@0.2")]
 // Gruvbox
 // Gruvbox: warm retro tones; bright accents when dark, faded ones when light.
 // https://github.com/morhetz/gruvbox

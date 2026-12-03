@@ -180,7 +180,7 @@
 //!
 //! ## Editor support
 //!
-//! A file that starts with `#![schema("crate:eventful-ratatui@0.1#ui")]` is
+//! A file that starts with `#![schema("crate:eventful-ratatui@0.2#ui")]` is
 //! checked by `crol check` and the CROL language server, which also complete
 //! node names, fields and the `@` keys of the screen.
 mod format;
@@ -1748,7 +1748,7 @@ mod tests {
     #[test]
     fn a_file_with_every_node_passes_the_schema() {
         let source = r#"
-            #![schema("crate:eventful-ratatui@0.1#ui")]
+            #![schema("crate:eventful-ratatui@0.2#ui")]
             pane := { padding: 1 },
             main: Screen {
                 layout: Split { direction: Horizontal, ratio: 0.3, min: 10, first: @side, second: @pages },

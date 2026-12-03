@@ -26,7 +26,7 @@ drawing.
 
 ```toml
 [dependencies]
-eventful-ratatui = "0.1"
+eventful-ratatui = "0.2"
 eventful-rs = "0.2.2"
 ```
 
@@ -125,7 +125,7 @@ A theme file names the schema published with this crate, so `crol check` and
 the CROL language server check it while you edit:
 
 ```text
-#![schema("crate:eventful-ratatui@0.1")]
+#![schema("crate:eventful-ratatui@0.2")]
 
 name: "Mine"
 palette: { background: "#101014", foreground: "#e8e8ee", /* … */ }
@@ -143,7 +143,7 @@ sizes, titles, placeholders. Behaviour stays in Rust, which finds the
 components by key:
 
 ```text
-#![schema("crate:eventful-ratatui@0.1#ui")]
+#![schema("crate:eventful-ratatui@0.2#ui")]
 
 login: Screen {
     layout: Panel {
@@ -187,6 +187,7 @@ list the nodes and their fields.
 
 | eventful-ratatui | eventful-rs | ratatui | crossterm | Rust |
 | ---------------- | ----------- | ------- | --------- | ---- |
+| 0.2              | 0.2.2+      | 0.30    | 0.29      | 1.99 |
 | 0.1              | 0.2.2+      | 0.30    | 0.29      | 1.99 |
 
 Depend on `eventful-rs` yourself as well: its macros resolve the runtime

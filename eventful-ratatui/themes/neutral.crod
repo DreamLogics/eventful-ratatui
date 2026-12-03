@@ -1,4 +1,4 @@
-#![schema("crate:eventful-ratatui@0.1")]
+#![schema("crate:eventful-ratatui@0.2")]
 // Neutral
 // Neutral grays with a white or black primary, after shadcn/ui.
 // The dark colors are those of ratcn's default theme (MIT, Copyright (c)

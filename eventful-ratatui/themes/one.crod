@@ -1,4 +1,4 @@
-#![schema("crate:eventful-ratatui@0.1")]
+#![schema("crate:eventful-ratatui@0.2")]
 // One
 // One: One Dark for dark terminals, One Light for light ones.
 // The colors are Atom's One Dark and One Light syntax and UI themes (MIT,

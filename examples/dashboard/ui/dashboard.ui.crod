@@ -1,4 +1,4 @@
-#![schema("crate:eventful-ratatui@0.1#ui")]
+#![schema("crate:eventful-ratatui@0.2#ui")]
 
 // What the dashboard looks like. `src/main.rs` finds the components by key
 // and wires behaviour to them. While the example runs, edit this file and

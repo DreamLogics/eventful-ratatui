@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+Screens laid out in CROL data files, with hot reload; the shipped themes
+bundled in the library. Key chords with a modifier now ignore a letter's
+case, and fitted stack children are measured at every render: see Changed.
+
 ### Added
 
 - **Screens in data files** (feature `ui-files`): the `ui` module lays out
@@ -65,6 +71,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is offered the stack's real width (or height) rather than unlimited space
   across. `Stack::push_fit` does the same for a stack in use.
 - crol 0.5 instead of 0.3. Theme files load as before.
+- The schema references in the bundled themes and the docs name
+  `crate:eventful-ratatui@0.2`. Theme files that name `@0.1` still load;
+  the reference only tells `crol check` and editors which schema to use.
 - `Tabs::selection` is the last page's index when the selection is past the
   end, which it can be now that pages can be replaced.
 - **Key chords**: with a modifier other than shift, a letter's case is
@@ -124,5 +133,6 @@ The first release.
   screen as text or cells.
 - The `cursor` module, to place the terminal cursor from a component.
 
-[Unreleased]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DreamLogics/eventful-ratatui/releases/tag/v0.1.0
