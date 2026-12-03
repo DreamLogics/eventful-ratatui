@@ -457,7 +457,7 @@ dependencies = [
 
 [[package]]
 name = "eventful-ratatui"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "crol",
  "crossterm",
@@ -476,7 +476,7 @@ dependencies = [
 
 [[package]]
 name = "eventful-ratatui-macros"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",

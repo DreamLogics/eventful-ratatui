@@ -6,6 +6,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+Dropdowns open without hiding the options above the selection.
+
 ### Fixed
 
 - A `Select` that opens on its selection no longer scrolls that option to
@@ -145,6 +149,7 @@ The first release.
   screen as text or cells.
 - The `cursor` module, to place the terminal cursor from a component.
 
-[Unreleased]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/DreamLogics/eventful-ratatui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DreamLogics/eventful-ratatui/releases/tag/v0.1.0
