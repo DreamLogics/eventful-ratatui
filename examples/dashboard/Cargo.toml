@@ -6,6 +6,6 @@ publish = false
 
 [dependencies]
 eventful-rs.workspace = true
-eventful-ratatui.workspace = true
+eventful-ratatui = { workspace = true, features = ["ui-files"] }
 ratatui.workspace = true
 futures-timer.workspace = true
