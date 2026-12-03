@@ -63,6 +63,27 @@ impl Panel {
         self.0.padding.set(padding);
         self
     }
+    /// Remove the child of a panel in use, leaving the border, and redraw.
+    ///
+    /// ```
+    /// use eventful_ratatui::{prelude::*, testing::Harness};
+    ///
+    /// let panel = Panel::new("User").child(Label::new("ada"));
+    /// let mut ui = Harness::new(panel.clone(), 10, 3);
+    /// panel.clear_child();
+    /// ui.render();
+    /// assert_eq!(ui.lines()[1], "│        │");
+    /// ```
+    pub fn clear_child(&self) {
+        *self.0.child.borrow_mut() = None;
+        invalidate::invalidate();
+    }
+    /// Change the space between the border and the child of a panel in use,
+    /// and redraw.
+    pub fn set_padding(&self, padding: Padding) {
+        self.0.padding.set(padding);
+        invalidate::invalidate();
+    }
     /// Text in the bottom border, like a hint or a count; empty for none.
     pub fn footer(self, footer: impl Into<String>) -> Self {
         self.set_footer(footer);

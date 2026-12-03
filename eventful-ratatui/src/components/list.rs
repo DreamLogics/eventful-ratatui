@@ -116,6 +116,31 @@ impl List {
         self.0.vim.set(true);
         self
     }
+    /// Switch marking with Space on or off for a list in use, and redraw.
+    /// See [`multi_select`](Self::multi_select). Switching it off hides the
+    /// checkboxes and clears the marks.
+    pub fn set_multi_select(&self, multi: bool) {
+        self.0.multi.set(multi);
+        if !multi {
+            self.0.marked.borrow_mut().clear();
+        }
+        invalidate::invalidate();
+    }
+    /// Switch the j/k/g/G keys on or off for a list in use; off brings
+    /// type-ahead search back. See [`vim_keys`](Self::vim_keys).
+    ///
+    /// ```
+    /// use eventful_ratatui::{components::List, testing::Harness};
+    ///
+    /// let list = List::new(["apple", "jam"]);
+    /// let mut ui = Harness::new(list.clone(), 10, 2);
+    /// list.set_vim_keys(true);
+    /// ui.key("tab").key("j").key("j");
+    /// assert_eq!(list.selection(), Some(1));
+    /// ```
+    pub fn set_vim_keys(&self, vim: bool) {
+        self.0.vim.set(vim);
+    }
     /// Start with `index` selected; ignored if out of range. See
     /// [`set_selection`](Self::set_selection).
     pub fn with_selection(self, index: usize) -> Self {

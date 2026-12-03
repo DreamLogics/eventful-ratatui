@@ -214,6 +214,35 @@ impl TextInput {
     pub(crate) fn state(&self) -> &Rc<State> {
         &self.0
     }
+    /// Change the placeholder of an input in use, and redraw. See
+    /// [`placeholder`](Self::placeholder).
+    ///
+    /// ```
+    /// use eventful_ratatui::{components::TextInput, testing::Harness};
+    ///
+    /// let input = TextInput::new().placeholder("Name");
+    /// let mut ui = Harness::new(input.clone(), 12, 1);
+    /// input.set_placeholder("Full name");
+    /// ui.render();
+    /// assert_eq!(ui.lines(), [" Full name"]);
+    /// ```
+    pub fn set_placeholder(&self, placeholder: impl Into<String>) {
+        *self.0.placeholder.borrow_mut() = placeholder.into();
+        invalidate::invalidate();
+    }
+    /// Mask the characters of an input in use, or show them again, and
+    /// redraw. See [`password`](Self::password).
+    pub fn set_password(&self, password: bool) {
+        self.0
+            .mask
+            .set(password.then(|| theme::current().symbols.mask));
+        invalidate::invalidate();
+    }
+    /// Change the limit of an input in use; `None` for no limit. See
+    /// [`max_chars`](Self::max_chars). Text already longer is not cut.
+    pub fn set_max_chars(&self, max: Option<usize>) {
+        self.0.max_chars.set(max);
+    }
     /// Whether it can be edited and focused.
     pub fn is_enabled(&self) -> bool {
         self.0.enabled.get()

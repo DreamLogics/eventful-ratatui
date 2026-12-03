@@ -7,7 +7,10 @@ use ratatui_core::{
     buffer::Buffer,
     layout::{Direction, Rect, Size},
 };
-use std::{cell::Cell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 handle! {
     /// Two panes side by side (or stacked) with a divider the user can drag,
@@ -36,9 +39,9 @@ handle! {
 
 #[doc(hidden)]
 pub struct State {
-    direction: Direction,
-    first: Rc<dyn Component>,
-    second: Rc<dyn Component>,
+    direction: Cell<Direction>,
+    first: RefCell<Rc<dyn Component>>,
+    second: RefCell<Rc<dyn Component>>,
     /// Share of the first pane, 0..=1.
     ratio: Cell<f64>,
     /// Smallest pane size in cells.
@@ -59,9 +62,9 @@ impl Split {
     }
     fn new(direction: Direction, first: Rc<dyn Component>, second: Rc<dyn Component>) -> Self {
         Self(Rc::new(State {
-            direction,
-            first,
-            second,
+            direction: Cell::new(direction),
+            first: RefCell::new(first),
+            second: RefCell::new(second),
             ratio: Cell::new(0.5),
             min: Cell::new(3),
             length: Cell::new(0),
@@ -92,11 +95,59 @@ impl Split {
         self.0.min.set(cells);
         self
     }
+    /// Change the fewest cells each pane keeps on a split in use, and
+    /// redraw. See [`min_size`](Self::min_size).
+    pub fn set_min_size(&self, cells: u16) {
+        self.0.min.set(cells);
+        invalidate::invalidate();
+    }
+    /// Put the panes of a split in use side by side
+    /// ([`Direction::Horizontal`]) or one above the other
+    /// ([`Direction::Vertical`]), and redraw. The ratio stays.
+    ///
+    /// ```
+    /// use eventful_ratatui::{prelude::*, testing::Harness};
+    ///
+    /// let split = Split::horizontal(Label::new("one"), Label::new("two"));
+    /// let mut ui = Harness::new(split.clone(), 9, 3);
+    /// assert_eq!(ui.lines()[0], "one │two");
+    ///
+    /// split.set_direction(Direction::Vertical);
+    /// ui.render();
+    /// assert_eq!(ui.lines(), ["one", "─────────", "two"]);
+    /// ```
+    pub fn set_direction(&self, direction: Direction) {
+        self.0.direction.set(direction);
+        invalidate::invalidate();
+    }
+    /// Show `pane` as the left or top pane of a split in use, in place of
+    /// the one it had, and redraw.
+    ///
+    /// ```
+    /// use eventful_ratatui::{prelude::*, testing::Harness};
+    ///
+    /// let split = Split::horizontal(Label::new("one"), Label::new("two"));
+    /// let mut ui = Harness::new(split.clone(), 9, 1);
+    /// split.set_first(Label::new("new"));
+    /// split.set_second(Label::new("pane"));
+    /// ui.render();
+    /// assert_eq!(ui.lines(), ["new │pane"]);
+    /// ```
+    pub fn set_first(&self, pane: impl Component + 'static) {
+        *self.0.first.borrow_mut() = Rc::new(pane);
+        invalidate::invalidate();
+    }
+    /// Show `pane` as the right or bottom pane of a split in use, in place
+    /// of the one it had, and redraw. See [`set_first`](Self::set_first).
+    pub fn set_second(&self, pane: impl Component + 'static) {
+        *self.0.second.borrow_mut() = Rc::new(pane);
+        invalidate::invalidate();
+    }
 }
 
 impl State {
     fn length_of(&self, area: Rect) -> u16 {
-        match self.direction {
+        match self.direction.get() {
             Direction::Horizontal => area.width,
             Direction::Vertical => area.height,
         }
@@ -109,7 +160,7 @@ impl State {
     }
     fn areas(&self, area: Rect) -> (Rect, Rect, Rect) {
         let first = self.first_len(self.length_of(area));
-        match self.direction {
+        match self.direction.get() {
             Direction::Horizontal => (
                 Rect::new(area.x, area.y, first, area.height),
                 Rect::new(area.x + first, area.y, 1.min(area.width), area.height),
@@ -145,11 +196,13 @@ impl Component for State {
         let theme = theme::current();
         self.length.set(self.length_of(area));
         let (first, divider, second) = self.areas(area);
-        self.first.render(first, buf);
-        self.second.render(second, buf);
+        // Out of the cells: rendering a pane may replace it.
+        let (one, two) = (self.first.borrow().clone(), self.second.borrow().clone());
+        one.render(first, buf);
+        two.render(second, buf);
         let hovered = mouse::hover_position(self).is_some_and(|p| divider.contains(p));
         let style = theme.border(self.dragging.get() || hovered);
-        match self.direction {
+        match self.direction.get() {
             Direction::Horizontal => {
                 for y in divider.top()..divider.bottom() {
                     Line::styled("│", style).render(Rect::new(divider.x, y, 1, 1), buf);
@@ -167,7 +220,7 @@ impl Component for State {
                 return Handled::No;
             };
             let (_, divider, _) = self.areas(area);
-            let (at, start) = match self.direction {
+            let (at, start) = match self.direction.get() {
                 Direction::Horizontal => (m.column, area.x),
                 Direction::Vertical => (m.row, area.y),
             };
@@ -198,7 +251,7 @@ impl Component for State {
             if key.modifiers != KeyModifiers::ALT || !focus::within(self) {
                 return Handled::No;
             }
-            match (self.direction, key.code) {
+            match (self.direction.get(), key.code) {
                 (Direction::Horizontal, KeyCode::Left) | (Direction::Vertical, KeyCode::Up) => {
                     self.move_by(-2)
                 }

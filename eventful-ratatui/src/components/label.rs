@@ -76,6 +76,33 @@ impl Label {
         self.0.wrap.set(true);
         self
     }
+    /// Switch the muted style of a label in use on or off, and redraw. See
+    /// [`muted`](Self::muted).
+    pub fn set_muted(&self, muted: bool) {
+        self.0.muted.set(muted);
+        invalidate::invalidate();
+    }
+    /// Change the alignment of a label in use, and redraw.
+    ///
+    /// ```
+    /// use eventful_ratatui::{prelude::*, testing::Harness};
+    ///
+    /// let label = Label::new("hi");
+    /// let mut ui = Harness::new(label.clone(), 6, 1);
+    /// label.set_alignment(Alignment::Right);
+    /// ui.render();
+    /// assert_eq!(ui.lines(), ["    hi"]);
+    /// ```
+    pub fn set_alignment(&self, alignment: Alignment) {
+        self.0.alignment.set(alignment);
+        invalidate::invalidate();
+    }
+    /// Switch wrapping of a label in use on or off, and redraw. See
+    /// [`wrap`](Self::wrap).
+    pub fn set_wrap(&self, wrap: bool) {
+        self.0.wrap.set(wrap);
+        invalidate::invalidate();
+    }
     /// Change the text and redraw.
     pub fn set_text(&self, text: impl Into<Text<'static>>) {
         *self.0.text.borrow_mut() = text.into();

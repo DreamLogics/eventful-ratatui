@@ -84,9 +84,40 @@ impl Tabs {
         self.0.pages.borrow_mut().push((title.into(), None));
         self
     }
+    /// Add a page to tabs in use, after the others, and redraw. Like
+    /// [`page`](Self::page), for a `&Tabs`.
+    pub fn push(&self, title: impl Into<String>, content: impl Component + 'static) {
+        self.0
+            .pages
+            .borrow_mut()
+            .push((title.into(), Some(Rc::new(content))));
+        invalidate::invalidate();
+    }
+    /// Remove every page, and redraw. The selection keeps its index for the
+    /// pages added next, so replacing the pages keeps the user on the page
+    /// they were on; with fewer pages than that, the last one is selected.
+    ///
+    /// ```
+    /// use eventful_ratatui::{prelude::*, testing::Harness};
+    ///
+    /// let tabs = Tabs::new().page("One", Label::new("1")).page("Two", Label::new("2"));
+    /// tabs.set_selection(1);
+    /// let mut ui = Harness::new(tabs.clone(), 30, 3);
+    ///
+    /// tabs.clear();
+    /// tabs.push("First", Label::new("first"));
+    /// tabs.push("Second", Label::new("second"));
+    /// ui.render();
+    /// assert_eq!(tabs.selection(), 1);
+    /// assert!(ui.text().contains("second"));
+    /// ```
+    pub fn clear(&self) {
+        self.0.pages.borrow_mut().clear();
+        invalidate::invalidate();
+    }
     /// The index of the selected page; 0 while there are no pages.
     pub fn selection(&self) -> usize {
-        self.0.selected.get()
+        self.0.selected()
     }
     /// Switch to page `index` without emitting `selected`. Indices past the
     /// end are ignored. Focus inside the page switched away from moves to
@@ -105,6 +136,23 @@ impl Tabs {
     }
 }
 
+impl Tabs {
+    /// Select page `index` after the pages were replaced, without emitting
+    /// `selected`: for a reload, which is no choice of the user. `same` says
+    /// that it is the page that was selected, moved to another index; if it
+    /// is not, focus inside the page that was selected moves to the tab row,
+    /// as that page is no longer drawn.
+    #[cfg(feature = "ui-files")]
+    pub(crate) fn reselect(&self, index: usize, same: bool) {
+        let last = self.0.pages.borrow().len().saturating_sub(1);
+        self.0.selected.set(index.min(last));
+        if !same && focus::within(&*self.0) && !focus::is_focused(&*self.0) {
+            focus::set(&*self.0);
+        }
+        invalidate::invalidate();
+    }
+}
+
 impl Default for Tabs {
     fn default() -> Self {
         Self::new()
@@ -112,11 +160,19 @@ impl Default for Tabs {
 }
 
 impl State {
+    /// The selected index, kept inside the pages there are: pages can be
+    /// replaced by fewer.
+    fn selected(&self) -> usize {
+        self.selected
+            .get()
+            .min(self.pages.borrow().len().saturating_sub(1))
+    }
+
     /// Show page `index`. Focus inside the old page moves to the tab row,
     /// since the old page is no longer drawn.
     fn show(&self, index: usize) -> bool {
         let len = self.pages.borrow().len();
-        if len == 0 || index >= len || index == self.selected.get() {
+        if len == 0 || index >= len || index == self.selected() {
             return false;
         }
         if focus::within(self) && !focus::is_focused(self) {
@@ -146,6 +202,9 @@ impl Component for State {
         let pointer = mouse::hover_position(self);
         let pages = self.pages.borrow();
         let selected = self.selected.get().min(pages.len().saturating_sub(1));
+        // Keep what is shown: an index left past the end by `clear` would
+        // otherwise come back when pages are added later.
+        self.selected.set(selected);
         let mut titles = Vec::new();
         let mut x = area.x;
         for (i, (title, _)) in pages.iter().enumerate() {
@@ -184,7 +243,7 @@ impl Component for State {
         if len == 0 {
             return Handled::No;
         }
-        let current = self.selected.get();
+        let current = self.selected();
         if let Some(position) = super::left_press(event) {
             // Only presses on the tab row reach here unhandled by a page;
             // check the titles.
@@ -228,7 +287,7 @@ impl Component for State {
     fn preferred_size(&self, available: Size) -> Size {
         let pages = self.pages.borrow();
         let content = pages
-            .get(self.selected.get())
+            .get(self.selected())
             .and_then(|(_, c)| c.clone())
             .map_or(Size::ZERO, |c| {
                 c.preferred_size(Size::new(
