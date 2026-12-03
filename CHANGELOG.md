@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- A `Select` that opens on its selection no longer scrolls that option to
+  the top of the list, hiding the options above it. When every option fits,
+  the list is not scrolled; when it must scroll, the selection is centered.
+  Lists in selects, menus, combo boxes and the command palette never leave
+  empty rows below their last option, and jumps (Home, End, paging,
+  type-ahead, wrapping around) center their target, while arrow steps still
+  scroll one row at a time.
+- A `Select` without a selection opens with its first option highlighted,
+  so Enter picks it; before, nothing was highlighted until an arrow key.
+
 ## [0.2.0] - 2026-12-03
 
 Screens laid out in CROL data files, with hot reload; the shipped themes
