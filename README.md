@@ -1,5 +1,16 @@
 # eventful-ratatui
 
+[![Build Status][actions-badge]][actions-url]
+[![Crates.io][crates-badge]][crates-url]
+[![Documentation][docs-badge]][docs-url]
+
+[actions-badge]: https://github.com/DreamLogics/eventful-ratatui/actions/workflows/ci.yml/badge.svg
+[actions-url]: https://github.com/DreamLogics/eventful-ratatui/actions/workflows/ci.yml
+[crates-badge]: https://img.shields.io/crates/v/eventful-ratatui.svg
+[crates-url]: https://crates.io/crates/eventful-ratatui
+[docs-badge]: https://docs.rs/eventful-ratatui/badge.svg
+[docs-url]: https://docs.rs/eventful-ratatui
+
 Terminal applications with [ratatui](https://ratatui.rs) on
 [eventful-rs](https://github.com/DreamLogics/eventful-rs).
 
