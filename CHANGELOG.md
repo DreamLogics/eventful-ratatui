@@ -15,6 +15,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   empty rows below their last option, and jumps (Home, End, paging,
   type-ahead, wrapping around) center their target, while arrow steps still
   scroll one row at a time.
+- A `Select` without a selection opens with its first option highlighted,
+  so Enter picks it; before, nothing was highlighted until an arrow key.
 
 ## [0.2.0] - 2026-12-03
 

@@ -146,7 +146,11 @@ impl State {
             .map(|o| Row::new(o.clone()))
             .collect();
         let choices = Choices::new(rows, true, true);
-        choices.set_highlight(self.selected.get());
+        // Without a selection, keep the first option highlighted, so Enter
+        // picks it.
+        if let Some(selected) = self.selected.get() {
+            choices.set_highlight(Some(selected));
+        }
         let me = self.me.clone();
         choices.on_pick(move |index| {
             if let Some(me) = me.upgrade() {

@@ -240,6 +240,27 @@ fn selects_center_the_selection_when_the_list_scrolls() {
         ],
         "no empty rows below the last option"
     );
+    ui.key("esc");
+
+    pick.set_selection(Some(4));
+    ui.key("enter");
+    assert_eq!(
+        shown_options(&ui),
+        ["Option 2", "Option 3", "Option 4", "Option 5", "Option 6"],
+        "a selection that would open on the bottom row is centered too"
+    );
+}
+
+#[test]
+fn selects_without_a_selection_open_on_the_first_option() {
+    let pick = Select::new(["Option 0", "Option 1"]);
+    let mut ui = Harness::new(
+        Stack::vertical().child(Constraint::Length(1), pick.clone()),
+        20,
+        8,
+    );
+    ui.key("tab").key("enter").key("enter");
+    assert_eq!(pick.value().as_deref(), Some("Option 0"));
 }
 
 #[test]

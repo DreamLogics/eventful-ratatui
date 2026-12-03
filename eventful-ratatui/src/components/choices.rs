@@ -133,6 +133,7 @@ impl Choices {
     pub(crate) fn set_rows(&self, rows: Vec<Row>) {
         *self.rows.borrow_mut() = rows;
         self.offset.set(0);
+        self.center_pending.set(false);
         self.highlight_first();
         invalidate::invalidate();
     }
@@ -188,7 +189,11 @@ impl Choices {
         };
         // A step to the next row scrolls by one row, as a list does; a jump
         // (a page, an end, or wrapping around) centers its target.
-        let reveal = if (next - at.map_or(-2, |at| at as isize)).abs() == 1 {
+        let stepped = at.is_some_and(|at| {
+            let to = at as isize + delta;
+            delta.abs() == 1 && (0..n).contains(&to)
+        });
+        let reveal = if stepped {
             Reveal::Nearest
         } else {
             Reveal::Center
@@ -218,27 +223,40 @@ impl Choices {
         }
     }
 
-    /// Scroll the highlighted row into view, by the last rendered height.
-    /// Before the first render the height is unknown, so centering waits
-    /// for it.
+    /// Scroll the highlighted row into view, by the last rendered height;
+    /// a row already in view stays put.
+    ///
+    /// Before the first render the height is unknown, so a centering
+    /// reveal waits for it, and then centers the row even if it would have
+    /// been in view: a list that opens on a row shows its neighbours on
+    /// both sides. A nearest reveal needs no waiting, as every render makes
+    /// one.
     fn reveal(&self, reveal: Reveal) {
         let Some(h) = self.highlight.get() else {
             return;
         };
         let height = self.height.get();
         if height == 0 {
-            self.center_pending.set(true);
+            if matches!(reveal, Reveal::Center) {
+                self.center_pending.set(true);
+            }
             return;
         }
         let offset = self.offset.get();
         if (offset..offset + height).contains(&h) {
             return;
         }
-        self.offset.set(match reveal {
-            Reveal::Center => h.saturating_sub((height - 1) / 2),
-            Reveal::Nearest if h < offset => h,
-            Reveal::Nearest => h + 1 - height,
-        });
+        match reveal {
+            Reveal::Center => self.center(h),
+            Reveal::Nearest if h < offset => self.offset.set(h),
+            Reveal::Nearest => self.offset.set(h + 1 - height),
+        }
+    }
+
+    /// Put row `index` in the middle of the view, as far as the ends allow.
+    fn center(&self, index: usize) {
+        let height = self.height.get().max(1);
+        self.offset.set(index.saturating_sub((height - 1) / 2));
         self.clamp_offset();
     }
 
@@ -297,10 +315,9 @@ impl Component for Choices {
         // The height may have changed since the last render, so the
         // highlight may have left the view or the rows may now fit.
         self.clamp_offset();
-        if self.center_pending.take() {
-            self.reveal(Reveal::Center);
-        } else {
-            self.reveal(Reveal::Nearest);
+        match self.highlight.get() {
+            Some(h) if self.center_pending.take() => self.center(h),
+            _ => self.reveal(Reveal::Nearest),
         }
         let rows = self.rows.borrow();
         let offset = self.offset.get();
