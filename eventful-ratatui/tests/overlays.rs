@@ -167,6 +167,81 @@ fn selects_open_a_list_and_change_value() {
     assert!(!size.is_open());
 }
 
+/// The option labels shown in an open select's list, top to bottom.
+fn shown_options(ui: &Harness<Stack>) -> Vec<String> {
+    ui.lines()
+        .iter()
+        .skip(1)
+        .filter_map(|line| {
+            let at = line.find("Option")?;
+            Some(line[at..].trim_end_matches([' ', '│']).to_string())
+        })
+        .collect()
+}
+
+#[test]
+fn selects_open_with_every_option_shown_when_they_fit() {
+    let size = Select::new(["Option 0", "Option 1", "Option 2"]).with_selection(2);
+    let mut ui = Harness::new(
+        Stack::vertical().child(Constraint::Length(1), size.clone()),
+        20,
+        8,
+    );
+    ui.key("tab").key("enter");
+    assert!(size.is_open());
+    assert_eq!(
+        shown_options(&ui),
+        ["Option 0", "Option 1", "Option 2"],
+        "the list does not scroll to the selection when everything fits"
+    );
+}
+
+#[test]
+fn selects_center_the_selection_when_the_list_scrolls() {
+    let options: Vec<String> = (0..20).map(|i| format!("Option {i}")).collect();
+    let pick = Select::new(options).with_selection(10);
+    // Five rows fit below the select: eight lines, less the select and the
+    // list's border.
+    let mut ui = Harness::new(
+        Stack::vertical().child(Constraint::Length(1), pick.clone()),
+        20,
+        8,
+    );
+    ui.key("tab").key("enter");
+    assert_eq!(
+        shown_options(&ui),
+        [
+            "Option 8",
+            "Option 9",
+            "Option 10",
+            "Option 11",
+            "Option 12"
+        ],
+        "the selection is in the middle"
+    );
+    ui.key("down");
+    assert_eq!(
+        shown_options(&ui)[0],
+        "Option 8",
+        "a step that stays in view does not scroll"
+    );
+    ui.key("esc");
+
+    pick.set_selection(Some(18));
+    ui.key("enter");
+    assert_eq!(
+        shown_options(&ui),
+        [
+            "Option 15",
+            "Option 16",
+            "Option 17",
+            "Option 18",
+            "Option 19"
+        ],
+        "no empty rows below the last option"
+    );
+}
+
 #[test]
 fn combo_boxes_suggest_and_accept() {
     let fruit = ComboBox::new(["Apple", "Banana", "Blueberry", "Cherry"]);

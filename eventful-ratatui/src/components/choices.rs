@@ -60,6 +60,15 @@ impl Row {
     }
 }
 
+/// How [`Choices::reveal`] scrolls a highlighted row that is out of view.
+#[derive(Clone, Copy)]
+enum Reveal {
+    /// Scroll as little as possible: the row lands at the top or bottom.
+    Nearest,
+    /// Put the row in the middle, as far as the ends allow.
+    Center,
+}
+
 /// Runs when a row is picked.
 type PickHook = Rc<dyn Fn(usize)>;
 /// Sees input first.
@@ -72,8 +81,11 @@ pub(crate) struct Choices {
     highlight: Cell<Option<usize>>,
     /// First visible row.
     offset: Cell<usize>,
-    /// Rows shown at the last render, for paging.
+    /// Rows shown at the last render, for paging; 0 before the first.
     height: Cell<usize>,
+    /// Center the highlight at the next render: it was set before the
+    /// height was known, as when a dropdown opens on its selection.
+    center_pending: Cell<bool>,
     /// Draw a border around the rows, as in a dropdown.
     bordered: bool,
     /// Take keyboard focus; off when another component (an input) keeps it
@@ -93,6 +105,7 @@ impl Choices {
             highlight: Cell::new(None),
             offset: Cell::new(0),
             height: Cell::new(0),
+            center_pending: Cell::new(false),
             bordered,
             focusable,
             max_rows: Cell::new(12),
@@ -129,12 +142,17 @@ impl Choices {
         self.highlight.get()
     }
 
-    /// Highlight `index` and scroll it into view; an index that is out of
-    /// range or not pickable clears the highlight.
+    /// Highlight `index` and scroll it into view, centered if it was out of
+    /// view; an index that is out of range or not pickable clears the
+    /// highlight.
     pub(crate) fn set_highlight(&self, index: Option<usize>) {
+        self.move_highlight(index, Reveal::Center);
+    }
+
+    fn move_highlight(&self, index: Option<usize>, reveal: Reveal) {
         let index = index.filter(|&i| self.rows.borrow().get(i).is_some_and(Row::pickable));
         self.highlight.set(index);
-        self.reveal();
+        self.reveal(reveal);
         invalidate::invalidate();
     }
 
@@ -168,7 +186,14 @@ impl Choices {
             None if delta < 0 => n - 1,
             None => 0,
         };
-        self.set_highlight(Some(pickable[next as usize]));
+        // A step to the next row scrolls by one row, as a list does; a jump
+        // (a page, an end, or wrapping around) centers its target.
+        let reveal = if (next - at.map_or(-2, |at| at as isize)).abs() == 1 {
+            Reveal::Nearest
+        } else {
+            Reveal::Center
+        };
+        self.move_highlight(Some(pickable[next as usize]), reveal);
     }
 
     /// Run the pick hook for `index`, if it is pickable.
@@ -194,16 +219,34 @@ impl Choices {
     }
 
     /// Scroll the highlighted row into view, by the last rendered height.
-    fn reveal(&self) {
-        let (Some(h), height) = (self.highlight.get(), self.height.get().max(1)) else {
+    /// Before the first render the height is unknown, so centering waits
+    /// for it.
+    fn reveal(&self, reveal: Reveal) {
+        let Some(h) = self.highlight.get() else {
             return;
         };
-        let offset = self.offset.get();
-        if h < offset {
-            self.offset.set(h);
-        } else if h >= offset + height {
-            self.offset.set(h + 1 - height);
+        let height = self.height.get();
+        if height == 0 {
+            self.center_pending.set(true);
+            return;
         }
+        let offset = self.offset.get();
+        if (offset..offset + height).contains(&h) {
+            return;
+        }
+        self.offset.set(match reveal {
+            Reveal::Center => h.saturating_sub((height - 1) / 2),
+            Reveal::Nearest if h < offset => h,
+            Reveal::Nearest => h + 1 - height,
+        });
+        self.clamp_offset();
+    }
+
+    /// Keep the last row at the bottom or below it, so there are no empty
+    /// rows after it; when every row fits, nothing is scrolled.
+    fn clamp_offset(&self) {
+        let max = self.len().saturating_sub(self.height.get());
+        self.offset.set(self.offset.get().min(max));
     }
 
     /// Navigation keys shared by every user: arrows, pages, ends, Enter.
@@ -251,9 +294,16 @@ impl Component for Choices {
             area
         };
         self.height.set(usize::from(inner.height));
-        self.reveal();
+        // The height may have changed since the last render, so the
+        // highlight may have left the view or the rows may now fit.
+        self.clamp_offset();
+        if self.center_pending.take() {
+            self.reveal(Reveal::Center);
+        } else {
+            self.reveal(Reveal::Nearest);
+        }
         let rows = self.rows.borrow();
-        let offset = self.offset.get().min(rows.len().saturating_sub(1));
+        let offset = self.offset.get();
         for (y, index) in (offset..rows.len())
             .take(usize::from(inner.height))
             .enumerate()
