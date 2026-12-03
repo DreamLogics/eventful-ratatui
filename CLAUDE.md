@@ -21,8 +21,11 @@ constant, macro) must have docs that tell a reader who has not seen the source:
   every function that can panic. If a panic is impossible, restructure the
   code or use `#[expect(clippy::missing_panics_doc, reason = "…")]`.
 - **An example** for every module, every component, and every type or
-  function a user is expected to call directly. Examples are doctests: they
-  must compile, and should run and assert something (use
+  function that is hard to reason about from its description alone: one with
+  several steps, an interaction with focus, input or redraws, or a result
+  that is easier shown than told. A method that a sentence describes fully,
+  such as a setter for one property, needs no example. Examples are
+  doctests: they must compile, and should run and assert something (use
   `testing::Harness` to show rendering and input). Use `no_run` only when the
   example needs a terminal or an async context, and hide boilerplate with `#`.
 - **Links** to related items with intra-doc links, e.g. [`Theme`](crate::theme::Theme).
