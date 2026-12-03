@@ -1,6 +1,6 @@
 # Publishes a release when a version tag is pushed:
 #
-#     git tag v0.1.1 && git push origin v0.1.1
+#     git tag v0.2.0 && git push origin v0.2.0
 #
 # The tag must match the version in Cargo.toml, and CHANGELOG.md must have a
 # section for it; that section becomes the GitHub release notes.

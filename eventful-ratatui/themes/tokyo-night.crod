@@ -1,4 +1,4 @@
-#![schema("crate:eventful-ratatui@0.1")]
+#![schema("crate:eventful-ratatui@0.2")]
 // Tokyo Night
 // Tokyo Night: Night for dark terminals, Day for light ones.
 // https://github.com/folke/tokyonight.nvim

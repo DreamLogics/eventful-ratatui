@@ -1,4 +1,4 @@
-#![schema("crate:eventful-ratatui@0.1")]
+#![schema("crate:eventful-ratatui@0.2")]
 // Catppuccin
 // Catppuccin: Mocha for dark terminals, Latte for light ones.
 // https://catppuccin.com/palette
