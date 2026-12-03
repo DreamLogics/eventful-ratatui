@@ -89,8 +89,9 @@ The repository has three larger examples:
 
 - `cargo run -p gallery`: every component, with a theme picker.
 - `cargo run -p chat`: a chat client with a Tokio network worker.
-- `cargo run -p dashboard`: a background import with progress, using plain
-  ratatui widgets.
+- `cargo run -p dashboard`: a background import with progress, laid out in a
+  UI file that it watches. Edit `examples/dashboard/ui/dashboard.ui.crod`
+  while it runs to see the layout change.
 
 ## Themes
 
@@ -133,6 +134,54 @@ palette: { background: "#101014", foreground: "#e8e8ee", /* … */ }
     palette: { background: "#fafafa", foreground: "#1a1a1e", /* … */ },
 }
 ```
+
+## Screens in data files
+
+With the `ui-files` feature, screens can be laid out in CROL data files, in
+the spirit of Qt's `.ui` files. The file holds the presentation: containers,
+sizes, titles, placeholders. Behaviour stays in Rust, which finds the
+components by key:
+
+```text
+#![schema("crate:eventful-ratatui@0.1#ui")]
+
+login: Screen {
+    layout: Panel {
+        title: "Sign in",
+        child: Stack {
+            direction: Vertical,
+            children: [
+                (Length(1), @name),
+                (Length(1), Label { text: "enter: sign in", muted: true }),
+            ],
+        },
+    },
+    +name: TextInput { placeholder: "Name" },
+    // A component of your own; the file only decides where it goes.
+    +status: Slot,
+}
+```
+
+```rust,ignore
+use eventful_ratatui::{prelude::*, ui::UiFile};
+
+let screen = UiFile::open("login.ui.crod")?.screen("login")?;
+let name: TextInput = screen.get("name")?;
+screen.bind("status", my_status_component)?;
+Tui::new().run(&screen).await?;
+```
+
+`@name` places a component of the same screen, and a node written in place
+needs no name. CROL's templates and variants work on top, so one screen can
+have a `<compact>` arrangement.
+
+A screen follows its file: `screen.watch(Duration::from_millis(500))` reloads
+it whenever the file is saved, and `screen.reload(&file)` does so on demand.
+Components with a key keep their instance across a reload, with their state,
+focus and event connections, so you can restyle and rearrange a running
+program. A file that fails to load leaves the screen as it was. The
+[`ui` module docs](https://docs.rs/eventful-ratatui/latest/eventful_ratatui/ui/)
+list the nodes and their fields.
 
 ## Compatibility
 
