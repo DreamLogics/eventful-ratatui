@@ -15,6 +15,9 @@
 //!   colors; other themes load from CROL files with `<dark>` and `<light>`
 //!   variants, and six of those are bundled, like
 //!   [`ThemeFile::one`](theme::ThemeFile::one).
+//! - `ui` (feature `ui-files`): screens laid out in CROL data files, in the
+//!   spirit of Qt's `.ui` files. The file holds the presentation, and Rust
+//!   finds the components by key to wire behaviour to them.
 //! - [`run_tui`] and [`Tui`]: the loop; [`testing::Harness`] drives
 //!   components without a terminal.
 //!
@@ -114,6 +117,8 @@ pub mod terminal;
 pub mod testing;
 pub mod theme;
 mod tree;
+#[cfg(feature = "ui-files")]
+pub mod ui;
 
 pub use component::{Component, ComponentRef, Handled};
 /// The crossterm version this crate reads input with.

@@ -8,6 +8,42 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Screens in data files** (feature `ui-files`): the `ui` module lays out
+  screens from CROL data files, in the spirit of Qt's `.ui` files.
+  `UiFile::open("app.ui.crod")?.screen("main")?` builds a `Screen`, a
+  component that draws the screen's `layout`; `Screen::get::<TextInput>("name")`
+  returns the component under a key to wire behaviour to, and
+  `Screen::bind("workers", component)` fills a `Slot` with a component of
+  your own. A child is `@name`, a component of the same screen, or a node
+  written in place. The nodes are `Stack`, `Split`, `Panel`, `Tabs`,
+  `TextInput`, `List`, `Label`, `Badge`, `Button`, `ProgressBar`, `LogView`,
+  `KeyHints`, `MenuBar` and `Slot`. Variants declared with
+  `UiFile::variants` give a screen several arrangements
+  (`<compact> { ... }`). The schema is published as
+  `crate:eventful-ratatui@0.1#ui` for `crol check` and the CROL language
+  server.
+- **Reloading screens**: `Screen::reload(&file)` applies an edited UI file
+  to a screen in use, `Screen::watch(interval)` does so whenever the file
+  changes on disk, and `Screen::set_variants` switches arrangement.
+  Components with a key keep their instance, state, focus and event
+  connections; only the fields the file changed are set; nodes written in
+  place are built anew. A file that fails to load changes nothing.
+  `Reload` lists the keys added, removed and replaced, and
+  `Screen::take_watch_reload` gives that for the reloads `watch` did. The
+  selected page of `Tabs` stays selected when pages are added, removed or
+  moved around it.
+- Setters for a component in use, which reloading is built on:
+  `Stack::set_direction`, `set_spacing` and `push_fit`; `Split::set_direction`,
+  `set_first`, `set_second` and `set_min_size`; `Panel::set_padding` and
+  `clear_child`; `Tabs::push` and `clear`; `TextInput::set_placeholder`,
+  `set_password` and `set_max_chars`; `List::set_vim_keys` and
+  `set_multi_select`; `Label::set_muted`, `set_wrap` and `set_alignment`;
+  `Badge::set_tone` and `set_solid`; `LogView::set_wrap` and
+  `set_max_lines`; `MenuBar::clear`.
+- The `dashboard` example is laid out in a UI file,
+  `examples/dashboard/ui/dashboard.ui.crod`, which it watches: edit and save
+  the file while the example runs. A narrow terminal gets its `<compact>`
+  arrangement.
 - **Bundled themes**: the shipped themes are part of the library, so apps
   no longer need the `themes/` directory on disk: `ThemeFile::neutral`,
   `catppuccin`, `gruvbox`, `nord`, `one` and `tokyo_night`, and
@@ -23,6 +59,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- `Stack::fit` measures its child at every render instead of once when
+  it is added, so the child's size follows its content and the width it
+  gets: a wrapping label takes more rows in a narrower terminal. The child
+  is offered the stack's real width (or height) rather than unlimited space
+  across. `Stack::push_fit` does the same for a stack in use.
+- crol 0.5 instead of 0.3. Theme files load as before.
+- `Tabs::selection` is the last page's index when the selection is past the
+  end, which it can be now that pages can be replaced.
 - **Key chords**: with a modifier other than shift, a letter's case is
   ignored, so `"Ctrl+S"` is ctrl+s rather than ctrl+shift+s; write
   `"ctrl+shift+s"` for that. A capital letter on its own still means shift

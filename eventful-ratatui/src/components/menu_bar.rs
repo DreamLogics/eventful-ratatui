@@ -123,6 +123,28 @@ impl MenuBar {
         let (_, entries) = menus.last_mut().expect("start a menu with `menu` first");
         f(entries);
     }
+    /// Remove every menu of a bar in use, closing an open one, and redraw.
+    /// Add the new ones with [`menu`](Self::menu) and [`item`](Self::item)
+    /// on a clone, which is a handle to the same bar. Items start enabled
+    /// again.
+    ///
+    /// ```
+    /// use eventful_ratatui::{prelude::*, testing::Harness};
+    ///
+    /// let bar = MenuBar::new().menu("File").item("quit", "Quit", "q");
+    /// let mut ui = Harness::new(Stack::vertical().fit(bar.clone()), 20, 4);
+    ///
+    /// bar.clear();
+    /// let _bar = bar.clone().menu("Game").item("new", "New", "n").menu("Help");
+    /// ui.render();
+    /// assert_eq!(ui.lines()[0], " Game  Help");
+    /// ```
+    pub fn clear(&self) {
+        self.0.close();
+        self.0.menus.borrow_mut().clear();
+        self.0.highlight.set(0);
+        invalidate::invalidate();
+    }
     /// Enable or disable every item with `id`. Disabled items are shown
     /// dimmed and cannot be picked. Unknown ids are ignored.
     pub fn set_enabled(&self, id: &str, enabled: bool) {

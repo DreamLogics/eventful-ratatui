@@ -74,6 +74,29 @@ impl Badge {
         *self.0.text.borrow_mut() = text.into();
         invalidate::invalidate();
     }
+    /// Change the tone of a badge in use, and redraw: a status going from
+    /// [`Info`](Tone::Info) to [`Success`](Tone::Success), say.
+    ///
+    /// ```
+    /// use eventful_ratatui::{components::{Badge, Tone}, prelude::*, testing::Harness};
+    ///
+    /// let status = Badge::new("build").tone(Tone::Info);
+    /// let mut ui = Harness::new(status.clone(), 10, 1);
+    /// status.set_tone(Tone::Error);
+    /// ui.render();
+    /// let error = theme::current().tone(Tone::Error);
+    /// assert_eq!(ui.buffer()[(2, 0)].fg, error);
+    /// ```
+    pub fn set_tone(&self, tone: Tone) {
+        self.0.tone.set(tone);
+        invalidate::invalidate();
+    }
+    /// Fill a badge in use with its tone, or tint it again, and redraw. See
+    /// [`solid`](Self::solid).
+    pub fn set_solid(&self, solid: bool) {
+        self.0.solid.set(solid);
+        invalidate::invalidate();
+    }
 }
 
 impl Component for BadgeState {

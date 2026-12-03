@@ -38,6 +38,10 @@ pub enum Error {
     Shard(ShardError),
     /// A theme file could not be loaded.
     Theme(crate::theme::ThemeError),
+    /// A UI file could not be turned into a screen, or a screen has no such
+    /// component.
+    #[cfg(feature = "ui-files")]
+    Ui(crate::ui::UiError),
 }
 
 impl fmt::Display for Error {
@@ -48,6 +52,8 @@ impl fmt::Display for Error {
             Self::Invoke(err) => write!(f, "shard call failed: {err}"),
             Self::Shard(err) => write!(f, "shard failed: {err}"),
             Self::Theme(err) => err.fmt(f),
+            #[cfg(feature = "ui-files")]
+            Self::Ui(err) => err.fmt(f),
         }
     }
 }
@@ -60,6 +66,8 @@ impl std::error::Error for Error {
             Self::Invoke(err) => Some(err),
             Self::Shard(err) => Some(err),
             Self::Theme(err) => Some(err),
+            #[cfg(feature = "ui-files")]
+            Self::Ui(err) => Some(err),
         }
     }
 }
@@ -82,5 +90,11 @@ impl From<ShardError> for Error {
 impl From<crate::theme::ThemeError> for Error {
     fn from(err: crate::theme::ThemeError) -> Self {
         Self::Theme(err)
+    }
+}
+#[cfg(feature = "ui-files")]
+impl From<crate::ui::UiError> for Error {
+    fn from(err: crate::ui::UiError) -> Self {
+        Self::Ui(err)
     }
 }

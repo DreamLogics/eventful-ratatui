@@ -1,0 +1,508 @@
+#![schema("crate:crol@0.5")]
+
+Schema {
+    format: 1,
+    root: "Map(String, eventful_ratatui::ui::format::Screen)",
+    types: {
+        "Map(String, eventful_ratatui::ui::format::Screen)": Transparent {
+            name: "",
+            source: ("", 0),
+            inner: Map(String, Named("eventful_ratatui::ui::format::Screen")),
+            ..,
+        },
+        "eventful_ratatui::ui::format::Alignment": Enum {
+            name: "Alignment",
+            doc: "Where a label's rows sit in its width.",
+            source: ("eventful-ratatui/src/ui/format.rs", 266),
+            variants: {
+                Left: { shape: Unit, doc: "At the left edge.", .. },
+                Center: { shape: Unit, doc: "In the middle.", .. },
+                Right: { shape: Unit, doc: "At the right edge.", .. },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::ButtonKind": Enum {
+            name: "ButtonKind",
+            doc: "How a button is emphasized, from loudest to quietest.",
+            source: ("eventful-ratatui/src/ui/format.rs", 195),
+            variants: {
+                Primary: { shape: Unit, doc: "The main action.", .. },
+                Secondary: { shape: Unit, doc: "An ordinary action.", .. },
+                Destructive: { shape: Unit, doc: "A destructive action.", .. },
+                Ghost: {
+                    shape: Unit,
+                    doc: "No fill until focused or hovered.",
+                    ..,
+                },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::ButtonSize": Enum {
+            name: "ButtonSize",
+            doc: "How tall a button is.",
+            source: ("eventful-ratatui/src/ui/format.rs", 209),
+            variants: {
+                Small: { shape: Unit, doc: "One row.", .. },
+                Large: { shape: Unit, doc: "Three rows.", .. },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::Direction": Enum {
+            name: "Direction",
+            doc: "The way a container lays out its children.",
+            source: ("eventful-ratatui/src/ui/format.rs", 237),
+            variants: {
+                Vertical: { shape: Unit, doc: "Top to bottom.", .. },
+                Horizontal: { shape: Unit, doc: "Left to right.", .. },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::Menu": Struct {
+            name: "Menu",
+            doc: "A menu of a `MenuBar`.",
+            source: ("eventful-ratatui/src/ui/format.rs", 166),
+            fields: {
+                title: { ty: String, doc: "The title in the bar.", .. },
+                items: {
+                    ty: List(Named("eventful_ratatui::ui::format::MenuEntry")),
+                    doc: "The rows of the menu, top to bottom.",
+                    default: Unrecorded,
+                    ..,
+                },
+            },
+            explicit_defaults: Some(false),
+            ..,
+        },
+        "eventful_ratatui::ui::format::MenuEntry": Enum {
+            name: "MenuEntry",
+            doc: "A row of a menu.",
+            source: ("eventful-ratatui/src/ui/format.rs", 177),
+            variants: {
+                Item: {
+                    shape: Struct({
+                        id: {
+                            ty: String,
+                            doc: "What the program is told was picked.",
+                            ..,
+                        },
+                        label: { ty: String, doc: "The text of the row.", .. },
+                        hint: {
+                            ty: String,
+                            doc: "Text at the right, like the shortcut. It is only shown.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "Something to pick.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Separator: {
+                    shape: Unit,
+                    doc: "A line between groups of items.",
+                    ..,
+                },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::Node": Enum {
+            name: "Node",
+            doc: "A component or container of a screen.",
+            source: ("eventful-ratatui/src/ui/format.rs", 24),
+            variants: {
+                Stack: {
+                    shape: Struct({
+                        direction: {
+                            ty: Named(
+                                "eventful_ratatui::ui::format::Direction",
+                            ),
+                            doc: "`Vertical` for top to bottom, `Horizontal` for left to right.",
+                            ..,
+                        },
+                        spacing: {
+                            ty: U16,
+                            doc: "Cells between children.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        children: {
+                            ty: List(Tuple([
+                                Named("eventful_ratatui::ui::format::Size"),
+                                IdOr(
+                                    [],
+                                    Named("eventful_ratatui::ui::format::Node"),
+                                ),
+                            ])),
+                            doc: "The children in order, each with its size along the direction.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "Children in a row or column.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Split: {
+                    shape: Struct({
+                        direction: {
+                            ty: Named(
+                                "eventful_ratatui::ui::format::Direction",
+                            ),
+                            doc: "`Horizontal` for side by side, `Vertical` for one above the other.",
+                            ..,
+                        },
+                        ratio: {
+                            ty: F64,
+                            doc: "The first pane's share of the space, from 0 to 1.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        min: {
+                            ty: U16,
+                            doc: "The fewest cells each pane keeps.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        first: {
+                            ty: IdOr(
+                                [],
+                                Named("eventful_ratatui::ui::format::Node"),
+                            ),
+                            doc: "The left or top pane.",
+                            ..,
+                        },
+                        second: {
+                            ty: IdOr(
+                                [],
+                                Named("eventful_ratatui::ui::format::Node"),
+                            ),
+                            doc: "The right or bottom pane.",
+                            ..,
+                        },
+                    }),
+                    doc: "Two panes with a divider the user can drag.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Panel: {
+                    shape: Struct({
+                        title: {
+                            ty: String,
+                            doc: "Text in the top border.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        footer: {
+                            ty: String,
+                            doc: "Text in the bottom border.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        padding: {
+                            ty: U16,
+                            doc: "Cells between the border and the child, on every side.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        child: {
+                            ty: Option(IdOr(
+                                [],
+                                Named("eventful_ratatui::ui::format::Node"),
+                            )),
+                            doc: "What the panel shows.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A bordered, titled container around one child.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Tabs: {
+                    shape: Struct({
+                        pages: {
+                            ty: List(Named(
+                                "eventful_ratatui::ui::format::Page",
+                            )),
+                            doc: "The pages in order; the first is selected.",
+                            ..,
+                        },
+                    }),
+                    doc: "Pages behind a row of titles.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                TextInput: {
+                    shape: Struct({
+                        placeholder: {
+                            ty: String,
+                            doc: "Text shown, dimmed, while the input is empty.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        password: {
+                            ty: Bool,
+                            doc: "Show every character as a mask symbol.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        max_chars: {
+                            ty: Option(U64),
+                            doc: "The most characters the user can enter.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A one-line text field.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                List: {
+                    shape: Struct({
+                        vim_keys: {
+                            ty: Bool,
+                            doc: "Also move with `j` and `k`, `g` and `G`.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        multi_select: {
+                            ty: Bool,
+                            doc: "Let the user mark several rows.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A list of rows with a selection. Its items come from the program.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Label: {
+                    shape: Struct({
+                        text: {
+                            ty: String,
+                            doc: "The text; a newline starts a new row.",
+                            ..,
+                        },
+                        muted: {
+                            ty: Bool,
+                            doc: "Draw it in the theme's muted color.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        wrap: {
+                            ty: Bool,
+                            doc: "Wrap rows that do not fit the width.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        alignment: {
+                            ty: Named(
+                                "eventful_ratatui::ui::format::Alignment",
+                            ),
+                            doc: "Where each row sits in the label's width.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "Text that takes no input.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Badge: {
+                    shape: Struct({
+                        text: { ty: String, doc: "The text.", .. },
+                        tone: {
+                            ty: Named("eventful_ratatui::ui::format::Tone"),
+                            doc: "The color role.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        solid: {
+                            ty: Bool,
+                            doc: "Fill the badge with the tone instead of tinting it.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A short status text in a tone's color.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Button: {
+                    shape: Struct({
+                        label: {
+                            ty: String,
+                            doc: "The text on the button.",
+                            ..,
+                        },
+                        kind: {
+                            ty: Named(
+                                "eventful_ratatui::ui::format::ButtonKind",
+                            ),
+                            doc: "How it is emphasized.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        size: {
+                            ty: Named(
+                                "eventful_ratatui::ui::format::ButtonSize",
+                            ),
+                            doc: "How tall it is.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A push button. What a click does is connected in the program.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                ProgressBar: {
+                    shape: Struct({
+                        label: {
+                            ty: Option(String),
+                            doc: "Text above the bar.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A progress bar. Its value comes from the program.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                LogView: {
+                    shape: Struct({
+                        wrap: {
+                            ty: Bool,
+                            doc: "Wrap long lines instead of cutting them off.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                        max_lines: {
+                            ty: U64,
+                            doc: "The most lines it keeps; the oldest are dropped.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A scrolling log. Its lines come from the program.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                KeyHints: {
+                    shape: Struct({
+                        hints: {
+                            ty: List(Tuple([String, String])),
+                            doc: "The hints in order: the keys, then what they do.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A strip of key hints. It only shows them; the program binds the keys.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                MenuBar: {
+                    shape: Struct({
+                        menus: {
+                            ty: List(Named(
+                                "eventful_ratatui::ui::format::Menu",
+                            )),
+                            doc: "The menus, left to right.",
+                            default: Unrecorded,
+                            ..,
+                        },
+                    }),
+                    doc: "A row of menus. Picking an item reports its `id` to the program.",
+                    explicit_defaults: Some(false),
+                    ..,
+                },
+                Slot: {
+                    shape: Unit,
+                    doc: "A place the program fills with a component of its own.",
+                    ..,
+                },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::Page": Struct {
+            name: "Page",
+            doc: "A page of `Tabs`.",
+            source: ("eventful-ratatui/src/ui/format.rs", 227),
+            fields: {
+                title: { ty: String, doc: "The tab's title.", .. },
+                child: {
+                    ty: IdOr([], Named("eventful_ratatui::ui::format::Node")),
+                    doc: "What the page shows while selected.",
+                    ..,
+                },
+            },
+            explicit_defaults: Some(false),
+            ..,
+        },
+        "eventful_ratatui::ui::format::Screen": Transparent {
+            name: "Screen",
+            doc: "A screen: a `layout` and the components it places, by key. It is a scope\nfor ids, so `@name` names a key of the screen it is written in.",
+            source: ("eventful-ratatui/src/ui/format.rs", 18),
+            inner: Map(String, Named("eventful_ratatui::ui::format::Node")),
+            scope: true,
+            ..,
+        },
+        "eventful_ratatui::ui::format::Size": Enum {
+            name: "Size",
+            doc: "The size of a child along its stack's direction, after ratatui's\nconstraints.",
+            source: ("eventful-ratatui/src/ui/format.rs", 247),
+            variants: {
+                Length: {
+                    shape: Newtype(U16),
+                    doc: "Exactly this many cells.",
+                    ..,
+                },
+                Min: {
+                    shape: Newtype(U16),
+                    doc: "At least this many cells.",
+                    ..,
+                },
+                Max: {
+                    shape: Newtype(U16),
+                    doc: "At most this many cells.",
+                    ..,
+                },
+                Fill: {
+                    shape: Newtype(U16),
+                    doc: "A share of the space that is left, in proportion to the other fills.",
+                    ..,
+                },
+                Percentage: {
+                    shape: Newtype(U16),
+                    doc: "A percentage of the stack's size.",
+                    ..,
+                },
+                Ratio: {
+                    shape: Tuple([U32, U32]),
+                    doc: "A fraction of the stack's size: numerator, denominator.",
+                    ..,
+                },
+                Fit: {
+                    shape: Unit,
+                    doc: "The child's own preferred size, which follows the child as it changes.",
+                    ..,
+                },
+            },
+            ..,
+        },
+        "eventful_ratatui::ui::format::Tone": Enum {
+            name: "Tone",
+            doc: "A color role for status, which the theme maps to a color.",
+            source: ("eventful-ratatui/src/ui/format.rs", 278),
+            variants: {
+                Neutral: { shape: Unit, doc: "No particular meaning.", .. },
+                Primary: { shape: Unit, doc: "The main accent.", .. },
+                Success: { shape: Unit, doc: "Something worked.", .. },
+                Warning: { shape: Unit, doc: "Something needs attention.", .. },
+                Error: { shape: Unit, doc: "Something failed.", .. },
+                Info: { shape: Unit, doc: "Neutral information.", .. },
+            },
+            ..,
+        },
+    },
+}

@@ -83,6 +83,36 @@ impl LogView {
         self.0.max.set(max.max(1));
         self
     }
+    /// Switch wrapping of a log in use on or off, and redraw. See
+    /// [`wrap`](Self::wrap). The view returns to following, as rows scrolled
+    /// back mean something else once lines wrap differently.
+    ///
+    /// ```
+    /// use eventful_ratatui::{components::LogView, testing::Harness};
+    ///
+    /// let log = LogView::new();
+    /// log.push("one two three");
+    /// let mut ui = Harness::new(log.clone(), 8, 2);
+    /// log.set_wrap(true);
+    /// ui.render();
+    /// assert_eq!(ui.lines(), ["one two", "three"]);
+    /// ```
+    pub fn set_wrap(&self, wrap: bool) {
+        self.0.wrap.set(wrap);
+        self.0.back.set(0);
+        invalidate::invalidate();
+    }
+    /// Change how many lines a log in use keeps (at least 1), dropping the
+    /// oldest if it holds more, and redraw. See
+    /// [`max_lines`](Self::max_lines).
+    pub fn set_max_lines(&self, max: usize) {
+        let max = max.max(1);
+        self.0.max.set(max);
+        let mut lines = self.0.lines.borrow_mut();
+        let dropped = lines.len().saturating_sub(max);
+        lines.drain(..dropped);
+        invalidate::invalidate();
+    }
     /// Append a line at the bottom. While following, the view shows it at
     /// the next render; while scrolled back, the view holds still.
     pub fn push(&self, line: impl Into<Line<'static>>) {

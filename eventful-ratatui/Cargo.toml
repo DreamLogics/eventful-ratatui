@@ -29,9 +29,11 @@ serde.workspace = true
 # Asking the terminal for its colors.
 rustix.workspace = true
 
-# Where `crate:eventful-ratatui` schema references in theme files point.
+# Where `crate:eventful-ratatui` schema references point: theme files name
+# the default schema, UI files `crate:eventful-ratatui#ui`.
 [package.metadata.crol]
 schema = "themes/theme.schema.crol"
+schemas = { ui = "schemas/ui.schema.crol" }
 
 [package.metadata.docs.rs]
 all-features = true
@@ -40,6 +42,8 @@ all-features = true
 default = ["components"]
 ## Ready-made components: buttons, inputs, lists, tabs, dialogs and more.
 components = ["dep:unicode-segmentation", "dep:unicode-width"]
+## Screens laid out in CROL data files: the `ui` module.
+ui-files = ["components", "crol/derive"]
 
 [dev-dependencies]
 # The schema of theme files is derived in a test.

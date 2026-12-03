@@ -1,0 +1,59 @@
+#![schema("crate:eventful-ratatui@0.1#ui")]
+
+// What the dashboard looks like. `src/main.rs` finds the components by key
+// and wires behaviour to them. While the example runs, edit this file and
+// save: the running program follows.
+
+dashboard: Screen {
+    layout: Stack {
+        direction: Vertical,
+        children: [
+            (Fill(1), @body),
+            (Length(1), @hints),
+        ],
+    },
+
+    // A key of its own, so that `<compact>` can reach it and a dragged
+    // divider survives a reload.
+    +body: Split {
+        direction: Horizontal,
+        ratio: 0.6,
+        min: 16,
+        first: @imported,
+        second: @side,
+    },
+
+    +imported: Panel { title: "Imported", child: @list },
+    // The items come from the program; how the list behaves is decided here.
+    +list: List { vim_keys: true },
+
+    +side: Panel {
+        title: "Progress",
+        padding: 1,
+        // Written in place: the program never needs to reach this stack.
+        child: Stack {
+            direction: Vertical,
+            spacing: 1,
+            children: [
+                (Length(1), @status),
+                (Length(2), @progress),
+                (Length(1), @again),
+            ],
+        },
+    },
+    +status: Badge { text: "idle", tone: Info },
+    +progress: ProgressBar { label: "Products" },
+    +again: Button { label: "Import again", kind: Primary },
+
+    +hints: KeyHints {
+        hints: [("j/k", "select"), ("r", "import again"), ("q", "quit")],
+    },
+
+    // Picked by the program when the terminal is narrow.
+    <compact> {
+        body.direction: Vertical,
+        side.padding: 0,
+        // A path reaches into the stack written in place, through its panel.
+        side.child.spacing: 0,
+    }
+}
